@@ -1,0 +1,219 @@
+{
+  "info": {
+    "_postman_id": "2d47eb8e-b28d-4045-8184-5c96223b19ad",
+    "name": "GamesLibrary",
+    "description": "### Welcome to Postman! This is your first collection. \n\nCollections are your starting point for building and testing APIs. You can use this one to:\n\n• Group related requests\n• Test your API in real-world scenarios\n• Document and share your requests\n\nUpdate the name and overview whenever you’re ready to make it yours.\n\n[Learn more about Postman Collections.](https://learning.postman.com/docs/collections/collections-overview/)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "60674950",
+    "_collection_link": "https://go.postman.co/collection/60674950-2d47eb8e-b28d-4045-8184-5c96223b19ad?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "Liste aller Spiele",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status ist 200 OK\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Antwort ist ein nicht-leeres Array\", function () {",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData).to.be.an(\"array\").that.is.not.empty;",
+              "});",
+              "",
+              "pm.test(\"Antwortzeit ist unter 500 ms\", function () {",
+              "    pm.expect(pm.response.responseTime).to.be.below(500);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/games",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "games"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Suche mit Treffer",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status ist 200 OK\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Genau ein Treffer gefunden\", function () {",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData).to.be.an(\"array\");",
+              "    pm.expect(jsonData.length).to.eql(1);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}api/games?title=witcher 3",
+          "host": [
+            "{{baseUrl}}api"
+          ],
+          "path": [
+            "games"
+          ],
+          "query": [
+            {
+              "key": "title",
+              "value": "witcher 3"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Suche ohne Treffer",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status ist 200 OK\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Antwort ist eine leere Liste\", function () {",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData).to.be.an(\"array\").that.is.empty;",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/games?title=NichtExistierendesSpielXYZ",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "games"
+          ],
+          "query": [
+            {
+              "key": "title",
+              "value": "NichtExistierendesSpielXYZ"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Unbekannte ID",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status ist 404 Not Found\", function () {",
+              "    pm.response.to.have.status(404);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}api/games/999999",
+          "host": [
+            "{{baseUrl}}api"
+          ],
+          "path": [
+            "games",
+            "999999"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Ungültiger POST",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status ist 400 Bad Request\", function () {",
+              "    pm.response.to.have.status(400);",
+              "});",
+              "",
+              "pm.test(\"Fehlermeldung nennt den Titel\", function () {",
+              "    const responseText = pm.response.text().toLowerCase();",
+              "    // Prüft auf 'title' (engl. Feldname) oder 'titel' (dt. Meldung)",
+              "    const mentionsTitle = responseText.includes(\"title\") || responseText.includes(\"titel\");",
+              "    pm.expect(mentionsTitle, \"Die Antwort sollte das Feld 'title' bzw. 'Titel' erwähnen\").to.be.true;",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"title\": \"\",\r\n  \"releaseDate\": \"2999-01-01\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}api/games",
+          "host": [
+            "{{baseUrl}}api"
+          ],
+          "path": [
+            "games"
+          ]
+        }
+      },
+      "response": []
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseURL",
+      "value": ""
+    }
+  ]
+}
